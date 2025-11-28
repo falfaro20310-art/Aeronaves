@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>AeroFide · Panel de gestión</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">
+      <span class="logo-mark">✈</span>
+      <span class="logo-text">AeroFide</span>
+    </div>
+    <div class="topbar-right">
+      <span class="topbar-tag">Cadena de aerolíneas</span>
+      <span class="topbar-divider">•</span>
+      <span class="topbar-phone">Soporte 24/7 · +506 800-AEROFIDE</span>
+    </div>
+  </header>
+
+  <nav class="main-nav">
+    <div class="nav-left">
+      <button data-section="inicio" class="nav-btn active">Reservar</button>
+      <button data-section="vuelos" class="nav-btn">Gestión de vuelos</button>
+      <button data-section="reservas" class="nav-btn">Reservaciones</button>
+      <button data-section="aeronaves" class="nav-btn">Aeronaves</button>
+      <button data-section="usuarios" class="nav-btn">Usuarios</button>
+    </div>
+    <div class="nav-right">
+      <button data-section="login" class="nav-btn nav-login">Iniciar sesión</button>
+    </div>
+  </nav>
+
+  <main class="page">
+    <!-- 🏠 HOME tipo aerolínea -->
+    <section id="inicio" class="section active">
+      <div class="hero">
+        <div class="hero-text">
+          <h1>Vuela con AeroFide.</h1>
+          <p>
+            Conecta tus destinos favoritos con una experiencia moderna, digital
+            y pensada para que cada vuelo sea más simple.
+          </p>
+          <ul class="hero-benefits">
+            <li>✔ Check-in 100% en línea</li>
+            <li>✔ Tarifas inteligentes</li>
+            <li>✔ Cambios flexibles</li>
+          </ul>
+        </div>
+        <div class="hero-card">
+          <h2>Busca tu próximo vuelo</h2>
+          <form class="hero-form">
+            <div class="campo">
+              <label>Origen</label>
+              <input type="text" placeholder="San José (SJO)">
+            </div>
+            <div class="campo">
+              <label>Destino</label>
+              <input type="text" placeholder="Ciudad de México (MEX)">
+            </div>
+            <div class="campo form-row">
+              <div>
+                <label>Salida</label>
+                <input type="date">
+              </div>
+              <div>
+                <label>Regreso</label>
+                <input type="date">
+              </div>
+            </div>
+            <div class="campo">
+              <label>Pasajeros</label>
+              <input type="number" min="1" value="1">
+            </div>
+            <button type="button" class="btn-primary">Buscar vuelos</button>
+            <small class="hero-note">Resultados simulados para fines demostrativos.</small>
+          </form>
+        </div>
+      </div>
+
+      <section class="home-highlights">
+        <article class="highlight-card">
+          <h3>Rutas principales</h3>
+          <p>SJO · MEX · LAX · MIA · GUA</p>
+          <small>Conectamos los hubs más importantes de la región.</small>
+        </article>
+        <article class="highlight-card">
+          <h3>AeroFide Plus</h3>
+          <p>Próximamente: programa de millas y beneficios exclusivos.</p>
+          <small>Acumula puntos en cada vuelo y obtén upgrades.</small>
+        </article>
+        <article class="highlight-card">
+          <h3>Flota eficiente</h3>
+          <p>Airbus A320/A321 y Boeing 737 de última generación.</p>
+          <small>Menor consumo, más comodidad y seguridad.</small>
+        </article>
+      </section>
+    </section>
+
+    <!-- 🔐 LOGIN -->
+    <section id="login" class="section">
+      <div class="section-header">
+        <h2>Panel administrativo AeroFide</h2>
+        <p>Acceso exclusivo para personal autorizado.</p>
+      </div>
+      <form class="card" id="form-login">
+        <div class="campo">
+          <label for="login-correo">Correo corporativo</label>
+          <input type="email" id="login-correo" placeholder="usuario@aerofide.com" required>
+        </div>
+        <div class="campo">
+          <label for="login-pass">Contraseña</label>
+          <input type="password" id="login-pass" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn-primary full">Ingresar</button>
+      </form>
+      <p id="login-mensaje" class="login-msg"></p>
+    </section>
+
+    <!-- 👤 USUARIOS -->
+    <section id="usuarios" class="section">
+      <div class="section-header">
+        <h2>Usuarios del sistema</h2>
+        <p>Administra roles de administradores, agentes y clientes frecuentes.</p>
+      </div>
+
+      <form id="form-usuario" class="card">
+        <h3>Crear usuario</h3>
+        <p class="msg" id="msg-usuario"></p>
+
+        <div class="campo">
+          <label for="usuario-nombre">Nombre completo</label>
+          <input type="text" id="usuario-nombre" required>
+        </div>
+        <div class="campo">
+          <label for="usuario-correo">Correo</label>
+          <input type="email" id="usuario-correo" required>
+        </div>
+        <div class="campo">
+          <label for="usuario-rol">Rol</label>
+          <select id="usuario-rol" required>
+            <option value="">Seleccione...</option>
+            <option value="ADMIN">Administrador</option>
+            <option value="AGENTE">Agente de ventas</option>
+            <option value="CLIENTE">Cliente frecuente</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Guardar usuario</button>
+      </form>
+
+      <div class="card">
+        <h3>Listado de usuarios</h3>
+        <table id="tabla-usuarios" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Rol</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ✈️ VUELOS -->
+     <section id="vuelos" class="section">
+      <div class="section-header">
+        <h2>Gestión de vuelos</h2>
+        <p>Control interno de rutas, horarios y aeronaves asignadas.</p>
+      </div>
+
+      <form id="form-vuelo" class="card">
+        <h3>Crear vuelo</h3>
+<p class="msg" id="msg-vuelo"></p>
+
+        <div class="campo">
+          <label for="vuelo-codigo">Código de vuelo</label>
+          <input
+            type="text"
+            id="vuelo-codigo"
+            required
+            placeholder="AF123"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="vuelo-ruta">Ruta (Origen - Destino)</label>
+          <input
+            type="text"
+            id="vuelo-ruta"
+            required
+            placeholder="SJO - MEX"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="vuelo-horario">Horario (hora local)</label>
+          <input
+            type="text"
+            id="vuelo-horario"
+            required
+            placeholder="08:30"
+          >
+        </div>
+
+        <div class="campo">
+          <label for="vuelo-aeronave">Aeronave</label>
+          <input
+            type="text"
+            id="vuelo-aeronave"
+            required
+            placeholder="Airbus A320"
+          >
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar vuelo</button>
+      </form>
+
+      <div class="card">
+        <h3>Vuelos programados</h3>
+        <table id="tabla-vuelos" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Código</th>
+              <th>Ruta</th>
+              <th>Horario</th>
+              <th>Aeronave</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 🎟️ RESERVAS -->
+    <section id="reservas" class="section">
+      <div class="section-header">
+        <h2>Reservaciones</h2>
+        <p>Seguimiento de reservas por cliente y vuelo.</p>
+      </div>
+
+      <form id="form-reserva" class="card">
+        <h3>Crear reservación</h3>
+        <p class="msg" id="msg-reserva"></p>
+
+        <div class="campo">
+          <label for="reserva-usuario">ID Usuario</label>
+          <input type="number" id="reserva-usuario" required>
+        </div>
+        <div class="campo">
+          <label for="reserva-vuelo">ID Vuelo</label>
+          <input type="number" id="reserva-vuelo" required>
+        </div>
+        <div class="campo">
+          <label for="reserva-estado">Estado</label>
+          <select id="reserva-estado" required>
+            <option value="">Seleccione...</option>
+            <option value="RESERVADO">Reservado</option>
+            <option value="CONFIRMADO">Confirmado</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Guardar reservación</button>
+      </form>
+
+      <div class="card">
+        <h3>Historial de reservaciones</h3>
+        <table id="tabla-reservas" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ID Usuario</th>
+              <th>ID Vuelo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 🛩️ AERONAVES -->
+    <section id="aeronaves" class="section">
+      <div class="section-header">
+        <h2>Flota de aeronaves</h2>
+      </div>
+
+      <form id="form-aeronave" class="card">
+  <h3>Registrar aeronave</h3>
+<p class="msg" id="msg-aeronave"></p>
+
+  <div class="campo">
+    <label for="aeronave-matricula">Matrícula</label>
+    <input 
+      type="text" 
+      id="aeronave-matricula" 
+      required 
+      placeholder="AF-101"
+    >
+  </div>
+
+  <div class="campo">
+    <label for="aeronave-nombre">Modelo (MODELO_AERONAVE)</label>
+    <input 
+      type="text" 
+      id="aeronave-nombre" 
+      required 
+      placeholder="Boeing 737 MAX"
+    >
+  </div>
+
+  <div class="campo">
+    <label for="aeronave-capacidad">Capacidad (pasajeros)</label>
+    <input 
+      type="number" 
+      id="aeronave-capacidad" 
+      required 
+      placeholder="180"
+    >
+  </div>
+
+  <div class="campo">
+    <label for="aeronave-estado">Estado</label>
+    <select id="aeronave-estado" required>
+      <option value="">Seleccione...</option>
+      <option value="ACTIVA">Activa</option>
+      <option value="EN_MANTENIMIENTO">En mantenimiento</option>
+      <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn-primary">Guardar aeronave</button>
+</form>
+
+
+      <div class="card">
+        <h3>Aeronaves registradas</h3>
+        <table id="tabla-aeronaves" class="data-table">
+          <thead>
+  <tr>
+    <th>ID</th>
+    <th>Matrícula</th>
+    <th>Modelo</th>
+    <th>Capacidad</th>
+    <th>Estado</th>
+  </tr>
+</thead>
+
+          <tbody>
+            <!-- JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <small>© AeroFide. Cadena de aerolíneas. Todos los derechos reservados.</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
