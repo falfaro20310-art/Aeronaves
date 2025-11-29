@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
   <title>AeroFide · Panel de gestión</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- TOPBAR -->
   <header class="topbar">
     <div class="logo">
       <span class="logo-mark">✈</span>
@@ -18,21 +19,36 @@
     </div>
   </header>
 
+  <!-- NAVBAR -->
   <nav class="main-nav">
     <div class="nav-left">
       <button data-section="inicio" class="nav-btn active">Reservar</button>
       <button data-section="vuelos" class="nav-btn">Gestión de vuelos</button>
       <button data-section="reservas" class="nav-btn">Reservaciones</button>
       <button data-section="aeronaves" class="nav-btn">Aeronaves</button>
-      <button data-section="usuarios" class="nav-btn">Usuarios</button>
+      <button data-section="mantenimiento" class="nav-btn">Mantenimiento</button>
+      <button data-section="personal" class="nav-btn">Personal</button>
     </div>
     <div class="nav-right">
-      <button data-section="login" class="nav-btn nav-login">Iniciar sesión</button>
+      <button
+        data-section="login"
+        class="nav-btn nav-login"
+        id="btn-login"
+      >
+        Iniciar sesión
+      </button>
+      <button
+        type="button"
+        class="nav-btn nav-logout hidden"
+        id="btn-logout"
+      >
+        Cerrar sesión
+      </button>
     </div>
   </nav>
 
   <main class="page">
-    <!-- 🏠 HOME tipo aerolínea -->
+    <!-- 🏠 HOME -->
     <section id="inicio" class="section active">
       <div class="hero">
         <div class="hero-text">
@@ -52,28 +68,30 @@
           <form class="hero-form">
             <div class="campo">
               <label>Origen</label>
-              <input type="text" placeholder="San José (SJO)">
+              <input type="text" placeholder="San José (SJO)" />
             </div>
             <div class="campo">
               <label>Destino</label>
-              <input type="text" placeholder="Ciudad de México (MEX)">
+              <input type="text" placeholder="Ciudad de México (MEX)" />
             </div>
             <div class="campo form-row">
               <div>
                 <label>Salida</label>
-                <input type="date">
+                <input type="date" />
               </div>
               <div>
                 <label>Regreso</label>
-                <input type="date">
+                <input type="date" />
               </div>
             </div>
             <div class="campo">
               <label>Pasajeros</label>
-              <input type="number" min="1" value="1">
+              <input type="number" min="1" value="1" />
             </div>
             <button type="button" class="btn-primary">Buscar vuelos</button>
-            <small class="hero-note">Resultados simulados para fines demostrativos.</small>
+            <small class="hero-note"
+              >Resultados simulados para fines demostrativos.</small
+            >
           </form>
         </div>
       </div>
@@ -103,26 +121,101 @@
         <h2>Panel administrativo AeroFide</h2>
         <p>Acceso exclusivo para personal autorizado.</p>
       </div>
+
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
+
       <form class="card" id="form-login">
+        <h3>Iniciar sesión</h3>
+        <p id="login-mensaje" class="login-msg"></p>
+
         <div class="campo">
           <label for="login-correo">Correo corporativo</label>
-          <input type="email" id="login-correo" placeholder="usuario@aerofide.com" required>
+          <input
+            type="email"
+            id="login-correo"
+            placeholder="usuario@aerofide.com"
+            required
+          />
         </div>
         <div class="campo">
           <label for="login-pass">Contraseña</label>
-          <input type="password" id="login-pass" placeholder="••••••••" required>
+          <input
+            type="password"
+            id="login-pass"
+            placeholder="••••••••"
+            required
+          />
         </div>
+
         <button type="submit" class="btn-primary full">Ingresar</button>
+
+        <button
+          type="button"
+          id="btn-ir-usuarios"
+          class="btn-secondary full"
+        >
+          Administrar usuarios (modo interno)
+        </button>
       </form>
-      <p id="login-mensaje" class="login-msg"></p>
+
+      <div class="divider-text">o crea una cuenta de cliente</div>
+
+      <form class="card card-secondary hidden" id="form-registro">
+        <h3>Crear cuenta de cliente</h3>
+        <p id="msg-registro" class="login-msg"></p>
+
+        <div class="campo">
+          <label for="reg-nombre">Nombre completo</label>
+          <input
+            type="text"
+            id="reg-nombre"
+            placeholder="Ej: Dayana Castillo"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="reg-correo">Correo</label>
+          <input
+            type="email"
+            id="reg-correo"
+            placeholder="ejemplo@correo.com"
+            required
+          />
+        </div>
+
+        <div class="campo">
+          <label for="reg-pass">Contraseña</label>
+          <input
+            type="password"
+            id="reg-pass"
+            placeholder="Mínimo 6 caracteres"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-primary full">
+          Crear cuenta
+        </button>
+      </form>
+
+      <button
+        type="button"
+        class="btn-secondary toggle-registro"
+        id="btn-crear-cuenta"
+      >
+        Mostrar / ocultar formulario de registro
+      </button>
     </section>
 
-    <!-- 👤 USUARIOS -->
+    <!-- 👤 USUARIOS (solo admin interno) -->
     <section id="usuarios" class="section">
       <div class="section-header">
         <h2>Usuarios del sistema</h2>
         <p>Administra roles de administradores, agentes y clientes frecuentes.</p>
       </div>
+
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
 
       <form id="form-usuario" class="card">
         <h3>Crear usuario</h3>
@@ -130,11 +223,11 @@
 
         <div class="campo">
           <label for="usuario-nombre">Nombre completo</label>
-          <input type="text" id="usuario-nombre" required>
+          <input type="text" id="usuario-nombre" required />
         </div>
         <div class="campo">
           <label for="usuario-correo">Correo</label>
-          <input type="email" id="usuario-correo" required>
+          <input type="email" id="usuario-correo" required />
         </div>
         <div class="campo">
           <label for="usuario-rol">Rol</label>
@@ -159,23 +252,97 @@
               <th>Rol</th>
             </tr>
           </thead>
-          <tbody>
-            <!-- JS -->
-          </tbody>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 👥 PERSONAL -->
+    <section id="personal" class="section">
+      <div class="section-header">
+        <h2>Gestión de personal</h2>
+        <p>Registro de colaboradores de AeroFide por puesto y área.</p>
+      </div>
+
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
+
+      <form id="form-personal" class="card">
+        <h3>Registrar colaborador</h3>
+
+        <div class="campo">
+          <label for="personal-nombre">Nombre completo</label>
+          <input
+            type="text"
+            id="personal-nombre"
+            required
+            placeholder="Ej: María López"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="personal-puesto">Puesto</label>
+          <select id="personal-puesto" required>
+            <option value="">Seleccione...</option>
+            <option value="PILOTO">Piloto</option>
+            <option value="COPILOTO">Copiloto</option>
+            <option value="TRIPULANTE">Tripulante de cabina</option>
+            <option value="AGENTE_SALA">Agente de sala</option>
+            <option value="SOPORTE_CLIENTE">Soporte al cliente</option>
+            <option value="MANTENIMIENTO">Técnico de mantenimiento</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="personal-area">Área</label>
+          <input
+            type="text"
+            id="personal-area"
+            required
+            placeholder="Operaciones, Atención al cliente, Mantenimiento…"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="personal-estado">Estado</label>
+          <select id="personal-estado" required>
+            <option value="">Seleccione...</option>
+            <option value="ACTIVO">Activo</option>
+            <option value="INACTIVO">Inactivo</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar colaborador</button>
+      </form>
+
+      <div class="card">
+        <h3>Personal registrado</h3>
+        <table id="tabla-personal" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Puesto</th>
+              <th>Área</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
         </table>
       </div>
     </section>
 
     <!-- ✈️ VUELOS -->
-     <section id="vuelos" class="section">
+    <section id="vuelos" class="section">
       <div class="section-header">
         <h2>Gestión de vuelos</h2>
         <p>Control interno de rutas, horarios y aeronaves asignadas.</p>
       </div>
 
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
+
       <form id="form-vuelo" class="card">
         <h3>Crear vuelo</h3>
-<p class="msg" id="msg-vuelo"></p>
+        <p class="msg" id="msg-vuelo"></p>
 
         <div class="campo">
           <label for="vuelo-codigo">Código de vuelo</label>
@@ -184,7 +351,7 @@
             id="vuelo-codigo"
             required
             placeholder="AF123"
-          >
+          />
         </div>
 
         <div class="campo">
@@ -194,7 +361,7 @@
             id="vuelo-ruta"
             required
             placeholder="SJO - MEX"
-          >
+          />
         </div>
 
         <div class="campo">
@@ -204,7 +371,7 @@
             id="vuelo-horario"
             required
             placeholder="08:30"
-          >
+          />
         </div>
 
         <div class="campo">
@@ -214,7 +381,7 @@
             id="vuelo-aeronave"
             required
             placeholder="Airbus A320"
-          >
+          />
         </div>
 
         <button type="submit" class="btn-primary">Guardar vuelo</button>
@@ -232,19 +399,19 @@
               <th>Aeronave</th>
             </tr>
           </thead>
-          <tbody>
-            <!-- JS -->
-          </tbody>
+          <tbody></tbody>
         </table>
       </div>
     </section>
 
-    <!-- 🎟️ RESERVAS -->
+    <!-- 🎟️ RESERVAS + FACTURACIÓN -->
     <section id="reservas" class="section">
       <div class="section-header">
         <h2>Reservaciones</h2>
         <p>Seguimiento de reservas por cliente y vuelo.</p>
       </div>
+
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
 
       <form id="form-reserva" class="card">
         <h3>Crear reservación</h3>
@@ -252,11 +419,11 @@
 
         <div class="campo">
           <label for="reserva-usuario">ID Usuario</label>
-          <input type="number" id="reserva-usuario" required>
+          <input type="number" id="reserva-usuario" required />
         </div>
         <div class="campo">
           <label for="reserva-vuelo">ID Vuelo</label>
-          <input type="number" id="reserva-vuelo" required>
+          <input type="number" id="reserva-vuelo" required />
         </div>
         <div class="campo">
           <label for="reserva-estado">Estado</label>
@@ -281,9 +448,86 @@
               <th>Estado</th>
             </tr>
           </thead>
-          <tbody>
-            <!-- JS -->
-          </tbody>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- 💳 PAGOS Y FACTURACIÓN (ligado a reservaciones) -->
+      <div class="card">
+        <h3>Pagos y facturación</h3>
+        <p class="small-text">
+          Registre los pagos asociados a reservaciones existentes (ID de
+          reservación).
+        </p>
+
+        <form id="form-factura" class="form-inline">
+          <div class="campo">
+            <label for="factura-reserva">ID Reservación</label>
+            <input
+              type="number"
+              id="factura-reserva"
+              required
+              placeholder="Ej: 1"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="factura-monto">Monto (USD)</label>
+            <input
+              type="number"
+              id="factura-monto"
+              required
+              min="1"
+              step="0.01"
+              placeholder="250.00"
+            />
+          </div>
+
+          <div class="campo">
+            <label for="factura-metodo">Método de pago</label>
+            <select id="factura-metodo" required>
+              <option value="">Seleccione...</option>
+              <option value="TARJETA_CREDITO">Tarjeta de crédito</option>
+              <option value="TARJETA_DEBITO">Tarjeta de débito</option>
+              <option value="TRANSFERENCIA">Transferencia</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="factura-fecha">Fecha de pago</label>
+            <input type="date" id="factura-fecha" required />
+          </div>
+
+          <div class="campo">
+            <label for="factura-estado">Estado</label>
+            <select id="factura-estado" required>
+              <option value="">Seleccione...</option>
+              <option value="PAGADO">Pagado</option>
+              <option value="PENDIENTE">Pendiente</option>
+              <option value="ANULADO">Anulado</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary">
+            Registrar pago
+          </button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Historial de facturación</h3>
+        <table id="tabla-facturas" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ID Reservación</th>
+              <th>Monto (USD)</th>
+              <th>Método</th>
+              <th>Fecha</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
         </table>
       </div>
     </section>
@@ -292,79 +536,148 @@
     <section id="aeronaves" class="section">
       <div class="section-header">
         <h2>Flota de aeronaves</h2>
+        <p>Control de modelos, capacidad y estado de cada aeronave.</p>
       </div>
 
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
+
       <form id="form-aeronave" class="card">
-  <h3>Registrar aeronave</h3>
-<p class="msg" id="msg-aeronave"></p>
+        <h3>Registrar aeronave</h3>
+        <p class="msg" id="msg-aeronave"></p>
 
-  <div class="campo">
-    <label for="aeronave-matricula">Matrícula</label>
-    <input 
-      type="text" 
-      id="aeronave-matricula" 
-      required 
-      placeholder="AF-101"
-    >
-  </div>
+        <div class="campo">
+          <label for="aeronave-matricula">Matrícula</label>
+          <input
+            type="text"
+            id="aeronave-matricula"
+            required
+            placeholder="AF-101"
+          />
+        </div>
 
-  <div class="campo">
-    <label for="aeronave-nombre">Modelo (MODELO_AERONAVE)</label>
-    <input 
-      type="text" 
-      id="aeronave-nombre" 
-      required 
-      placeholder="Boeing 737 MAX"
-    >
-  </div>
+        <div class="campo">
+          <label for="aeronave-nombre">Modelo (MODELO_AERONAVE)</label>
+          <input
+            type="text"
+            id="aeronave-nombre"
+            required
+            placeholder="Boeing 737 MAX"
+          />
+        </div>
 
-  <div class="campo">
-    <label for="aeronave-capacidad">Capacidad (pasajeros)</label>
-    <input 
-      type="number" 
-      id="aeronave-capacidad" 
-      required 
-      placeholder="180"
-    >
-  </div>
+        <div class="campo">
+          <label for="aeronave-capacidad">Capacidad (pasajeros)</label>
+          <input
+            type="number"
+            id="aeronave-capacidad"
+            required
+            placeholder="180"
+          />
+        </div>
 
-  <div class="campo">
-    <label for="aeronave-estado">Estado</label>
-    <select id="aeronave-estado" required>
-      <option value="">Seleccione...</option>
-      <option value="ACTIVA">Activa</option>
-      <option value="EN_MANTENIMIENTO">En mantenimiento</option>
-      <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
-    </select>
-  </div>
+        <div class="campo">
+          <label for="aeronave-estado">Estado</label>
+          <select id="aeronave-estado" required>
+            <option value="">Seleccione...</option>
+            <option value="ACTIVA">Activa</option>
+            <option value="EN_MANTENIMIENTO">En mantenimiento</option>
+            <option value="FUERA_DE_SERVICIO">Fuera de servicio</option>
+          </select>
+        </div>
 
-  <button type="submit" class="btn-primary">Guardar aeronave</button>
-</form>
-
+        <button type="submit" class="btn-primary">Guardar aeronave</button>
+      </form>
 
       <div class="card">
         <h3>Aeronaves registradas</h3>
         <table id="tabla-aeronaves" class="data-table">
           <thead>
-  <tr>
-    <th>ID</th>
-    <th>Matrícula</th>
-    <th>Modelo</th>
-    <th>Capacidad</th>
-    <th>Estado</th>
-  </tr>
-</thead>
+            <tr>
+              <th>ID</th>
+              <th>Matrícula</th>
+              <th>Modelo</th>
+              <th>Capacidad</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
-          <tbody>
-            <!-- JS -->
-          </tbody>
+    <!-- 🛠️ MANTENIMIENTO -->
+    <section id="mantenimiento" class="section">
+      <div class="section-header">
+        <h2>Mantenimiento y revisiones</h2>
+        <p>Control interno de revisiones técnicas por aeronave.</p>
+      </div>
+
+      <button type="button" class="btn-back" data-back>Volver al inicio</button>
+
+      <form id="form-revision" class="card">
+        <h3>Registrar revisión</h3>
+
+        <div class="campo">
+          <label for="revision-aeronave">ID Aeronave</label>
+          <input
+            type="number"
+            id="revision-aeronave"
+            required
+            placeholder="Ej: 1"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="revision-fecha">Fecha de revisión</label>
+          <input type="date" id="revision-fecha" required />
+        </div>
+
+        <div class="campo">
+          <label for="revision-tipo">Tipo de revisión</label>
+          <input
+            type="text"
+            id="revision-tipo"
+            required
+            placeholder="Inspección general…"
+          />
+        </div>
+
+        <div class="campo">
+          <label for="revision-estado">Estado</label>
+          <select id="revision-estado" required>
+            <option value="">Seleccione...</option>
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="EN_PROCESO">En proceso</option>
+            <option value="COMPLETADA">Completada</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary">Guardar revisión</button>
+      </form>
+
+      <div class="card">
+        <h3>Historial de revisiones</h3>
+        <table id="tabla-revisiones" class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ID Aeronave</th>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
         </table>
       </div>
     </section>
   </main>
 
   <footer>
-    <small>© AeroFide. Cadena de aerolíneas. Todos los derechos reservados.</small>
+    <small
+      >© AeroFide. Cadena de aerolíneas. Todos los derechos
+      reservados.</small
+    >
   </footer>
 
   <script src="app.js"></script>

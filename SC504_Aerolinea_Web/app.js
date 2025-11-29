@@ -1,60 +1,214 @@
-// -------- Navegación entre secciones ----------
-const buttons = document.querySelectorAll('.nav-btn');
-const sections = document.querySelectorAll('.section');
+// ======================================================
+//  REFERENCIAS BÁSICAS Y FUNCIÓN PARA CAMBIAR SECCIONES
+// ======================================================
+const sections = document.querySelectorAll(".section");
+const buttons = document.querySelectorAll(".nav-btn");
 
-buttons.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const target = btn.getAttribute('data-section');
+function activarSeccion(id) {
+  sections.forEach((sec) => {
+    sec.classList.toggle("active", sec.id === id);
+  });
 
-    // Mostrar solo la sección seleccionada
-    sections.forEach(sec => {
-      sec.classList.toggle('active', sec.id === target);
-    });
+  buttons.forEach((btn) => {
+    btn.classList.toggle(
+      "active",
+      btn.getAttribute("data-section") === id
+    );
+  });
+}
 
-    // Actualizar botón activo del menú
-    buttons.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+// Estado de sesión (simulado)
+let usuarioAutenticado = null;
+
+// Botones "volver al inicio"
+const backButtons = document.querySelectorAll("[data-back]");
+backButtons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activarSeccion("inicio");
   });
 });
 
-// -------- Login SIMULADO (solo front) ----------
-const formLogin = document.getElementById('form-login');
-const loginMensaje = document.getElementById('login-mensaje');
+// ======================================================
+//  LOGIN / LOGOUT & NAVEGACIÓN PROTEGIDA
+// ======================================================
+const formLogin = document.getElementById("form-login");
+const loginMensaje = document.getElementById("login-mensaje");
+const btnIrUsuarios = document.getElementById("btn-ir-usuarios");
+const btnLoginNav = document.getElementById("btn-login");
+const btnLogoutNav = document.getElementById("btn-logout");
 
-formLogin.addEventListener('submit', (e) => {
-  e.preventDefault();
-
-  const correo = document.getElementById('login-correo').value;
-  const pass = document.getElementById('login-pass').value;
-
-  // Aquí solo simulamos. Luego esto llamará a Java/Oracle.
-  if (correo === 'admin@aerofide.com' && pass === '1234') {
-    loginMensaje.textContent = 'Inicio de sesión correcto (simulado).';
-    loginMensaje.style.color = 'lightgreen';
-  } else {
-    loginMensaje.textContent = 'Credenciales incorrectas (simulado).';
-    loginMensaje.style.color = 'salmon';
-  }
-});
-
-// -------- Datos simulados Usuarios ----------
-let usuarios = [
-  { id: 1, nombre: 'Juan Pérez', correo: 'juan@aerofide.com', rol: 'ADMIN' },
-  { id: 2, nombre: 'Ana Gómez', correo: 'ana@aerofide.com', rol: 'AGENTE' },
-  { id: 3, nombre: 'Carlos Ruiz', correo: 'carlos@correo.com', rol: 'CLIENTE' }
+// secciones que requieren login
+const seccionesProtegidas = [
+  "usuarios",
+  "personal",
+  "aeronaves",
+  "mantenimiento",
+  "vuelos",
+  "reservas",
 ];
 
-const tablaUsuariosBody = document.querySelector('#tabla-usuarios tbody');
-const formUsuario = document.getElementById('form-usuario');
-const inputUsuarioNombre = document.getElementById('usuario-nombre');
-const inputUsuarioCorreo = document.getElementById('usuario-correo');
-const selectUsuarioRol = document.getElementById('usuario-rol');
+// navegación principal con protección
+buttons.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const target = btn.getAttribute("data-section");
+    if (!target) return;
+
+    if (
+      seccionesProtegidas.includes(target) &&
+      !usuarioAutenticado
+    ) {
+      activarSeccion("login");
+      if (loginMensaje) {
+        loginMensaje.textContent =
+          "Debe iniciar sesión para acceder a esta sección.";
+        loginMensaje.style.color = "salmon";
+      }
+      return;
+    }
+
+    activarSeccion(target);
+  });
+});
+
+// LOGIN (usa un usuario existente del arreglo usuarios)
+if (formLogin) {
+  formLogin.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const correo = document.getElementById("login-correo").value;
+    const pass = document.getElementById("login-pass").value;
+
+    const user = usuarios.find((u) => u.correo === correo);
+
+    if (!user || pass !== "1234") {
+      loginMensaje.textContent = "Credenciales incorrectas.";
+      loginMensaje.style.color = "salmon";
+      return;
+    }
+
+    usuarioAutenticado = user;
+
+    loginMensaje.textContent = "";
+    formLogin.reset();
+
+    if (btnLoginNav && btnLogoutNav) {
+      btnLoginNav.classList.add("hidden");
+      btnLogoutNav.classList.remove("hidden");
+    }
+
+    activarSeccion("inicio");
+  });
+}
+
+// botón "Administrar usuarios" desde login
+if (btnIrUsuarios) {
+  btnIrUsuarios.addEventListener("click", () => {
+    if (!usuarioAutenticado) {
+      if (loginMensaje) {
+        loginMensaje.textContent =
+          "Debe iniciar sesión como usuario interno para administrar usuarios.";
+        loginMensaje.style.color = "salmon";
+      }
+      return;
+    }
+    activarSeccion("usuarios");
+  });
+}
+
+// botón logout
+if (btnLogoutNav) {
+  btnLogoutNav.addEventListener("click", () => {
+    usuarioAutenticado = null;
+    if (btnLoginNav && btnLogoutNav) {
+      btnLoginNav.classList.remove("hidden");
+      btnLogoutNav.classList.add("hidden");
+    }
+    activarSeccion("login");
+    if (loginMensaje) {
+      loginMensaje.textContent = "Sesión finalizada.";
+      loginMensaje.style.color = "var(--text-muted)";
+    }
+  });
+}
+
+// ======================================================
+//  REGISTRO SIMPLE DESDE LOGIN (CLIENTE)
+// ======================================================
+const btnCrearCuenta = document.getElementById("btn-crear-cuenta");
+const formRegistro = document.getElementById("form-registro");
+const msgRegistro = document.getElementById("msg-registro");
+
+const inputRegNombre = document.getElementById("reg-nombre");
+const inputRegCorreo = document.getElementById("reg-correo");
+const inputRegPass = document.getElementById("reg-pass");
+
+if (btnCrearCuenta && formRegistro) {
+  btnCrearCuenta.addEventListener("click", () => {
+    formRegistro.classList.toggle("hidden");
+  });
+}
+
+if (formRegistro) {
+  formRegistro.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nuevoUsuario = {
+      id: usuarios.length + 1,
+      nombre: inputRegNombre.value,
+      correo: inputRegCorreo.value,
+      rol: "CLIENTE",
+      pass: inputRegPass.value, // solo simulado
+    };
+
+    usuarios.push(nuevoUsuario);
+    renderUsuarios();
+
+    msgRegistro.textContent =
+      "Cuenta creada correctamente. Ahora puedes iniciar sesión (simulado).";
+    msgRegistro.style.color = "lightgreen";
+
+    formRegistro.reset();
+  });
+}
+
+// ======================================================
+//  USUARIOS
+// ======================================================
+let usuarios = [
+  {
+    id: 1,
+    nombre: "Juan Pérez",
+    correo: "juan@aerofide.com",
+    rol: "ADMIN",
+  },
+  {
+    id: 2,
+    nombre: "Ana Gómez",
+    correo: "ana@aerofide.com",
+    rol: "AGENTE",
+  },
+  {
+    id: 3,
+    nombre: "Carlos Ruiz",
+    correo: "carlos@correo.com",
+    rol: "CLIENTE",
+  },
+];
+
+const tablaUsuariosBody = document.querySelector(
+  "#tabla-usuarios tbody"
+);
+const formUsuario = document.getElementById("form-usuario");
+const inputUsuarioNombre = document.getElementById("usuario-nombre");
+const inputUsuarioCorreo = document.getElementById("usuario-correo");
+const selectUsuarioRol = document.getElementById("usuario-rol");
 
 function renderUsuarios() {
-  tablaUsuariosBody.innerHTML = '';
+  if (!tablaUsuariosBody) return;
+  tablaUsuariosBody.innerHTML = "";
 
-  usuarios.forEach(u => {
-    const tr = document.createElement('tr');
+  usuarios.forEach((u) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${u.id}</td>
       <td>${u.nombre}</td>
@@ -65,50 +219,58 @@ function renderUsuarios() {
   });
 }
 
-formUsuario.addEventListener('submit', (e) => {
-  e.preventDefault();
+if (formUsuario) {
+  formUsuario.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  const msg = document.getElementById('msg-usuario');
+    const nuevoUsuario = {
+      id: usuarios.length + 1,
+      nombre: inputUsuarioNombre.value,
+      correo: inputUsuarioCorreo.value,
+      rol: selectUsuarioRol.value,
+    };
 
-  const nuevoUsuario = {
-    id: usuarios.length + 1,
-    nombre: inputUsuarioNombre.value,
-    correo: inputUsuarioCorreo.value,
-    rol: selectUsuarioRol.value
-  };
+    usuarios.push(nuevoUsuario);
+    renderUsuarios();
+    formUsuario.reset();
+  });
+}
 
-  usuarios.push(nuevoUsuario);
-  renderUsuarios();
-  formUsuario.reset();
-
-  msg.textContent = "Usuario guardado exitosamente.";
-  msg.className = "msg ok";
-  msg.style.display = "block";
-
-  setTimeout(() => msg.style.display = "none", 2500);
-});
-
-
-// -------- Datos simulados Vuelos ----------
+// ======================================================
+//  VUELOS
+// ======================================================
 let vuelos = [
-  { id: 1, codigo: 'AF101', ruta: 'SJO - LAX', horario: '08:30', aeronave: 'Boeing 737' },
-  { id: 2, codigo: 'AF202', ruta: 'SJO - MEX', horario: '13:15', aeronave: 'Airbus A320' }
+  {
+    id: 1,
+    codigo: "AF101",
+    ruta: "SJO - LAX",
+    horario: "08:30",
+    aeronave: "Boeing 737",
+  },
+  {
+    id: 2,
+    codigo: "AF202",
+    ruta: "SJO - MEX",
+    horario: "13:15",
+    aeronave: "Airbus A320",
+  },
 ];
-const tablaVuelosBody = document.querySelector('#tabla-vuelos tbody');
-const formVuelo = document.getElementById('form-vuelo');
-const inputVueloCodigo = document.getElementById('vuelo-codigo');
-const inputVueloRuta = document.getElementById('vuelo-ruta');
-const inputVueloHorario = document.getElementById('vuelo-horario');
-const inputVueloAeronave = document.getElementById('vuelo-aeronave');
 
-
-
+const tablaVuelosBody = document.querySelector(
+  "#tabla-vuelos tbody"
+);
+const formVuelo = document.getElementById("form-vuelo");
+const inputVueloCodigo = document.getElementById("vuelo-codigo");
+const inputVueloRuta = document.getElementById("vuelo-ruta");
+const inputVueloHorario = document.getElementById("vuelo-horario");
+const inputVueloAeronave = document.getElementById("vuelo-aeronave");
 
 function renderVuelos() {
-  tablaVuelosBody.innerHTML = '';
+  if (!tablaVuelosBody) return;
+  tablaVuelosBody.innerHTML = "";
 
-  vuelos.forEach(v => {
-    const tr = document.createElement('tr');
+  vuelos.forEach((v) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${v.id}</td>
       <td>${v.codigo}</td>
@@ -120,49 +282,48 @@ function renderVuelos() {
   });
 }
 
+if (formVuelo) {
+  formVuelo.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-formVuelo.addEventListener('submit', (e) => {
-  e.preventDefault();
+    const nuevoVuelo = {
+      id: vuelos.length + 1,
+      codigo: inputVueloCodigo.value,
+      ruta: inputVueloRuta.value,
+      horario: inputVueloHorario.value,
+      aeronave: inputVueloAeronave.value,
+    };
 
-  const msg = document.getElementById('msg-vuelo');
+    vuelos.push(nuevoVuelo);
+    renderVuelos();
+    formVuelo.reset();
+  });
+}
 
-  const nuevoVuelo = {
-    id: vuelos.length + 1,
-    codigo: inputVueloCodigo.value,
-    ruta: inputVueloRuta.value,
-    horario: inputVueloHorario.value,
-    aeronave: inputVueloAeronave.value
-  };
-
-  vuelos.push(nuevoVuelo);
-  renderVuelos();
-  formVuelo.reset();
-
-  msg.textContent = "Vuelo registrado con éxito.";
-  msg.className = "msg ok";
-  msg.style.display = "block";
-
-  setTimeout(() => msg.style.display = "none", 2500);
-});
-
-
-// -------- Datos simulados Reservas ----------
+// ======================================================
+//  RESERVAS
+// ======================================================
 let reservas = [
-  { id: 1, idUsuario: 3, idVuelo: 1, estado: 'RESERVADO' },
-  { id: 2, idUsuario: 2, idVuelo: 2, estado: 'CONFIRMADO' }
+  { id: 1, idUsuario: 3, idVuelo: 1, estado: "RESERVADO" },
+  { id: 2, idUsuario: 2, idVuelo: 2, estado: "CONFIRMADO" },
 ];
 
-const tablaReservasBody = document.querySelector('#tabla-reservas tbody');
-const formReserva = document.getElementById('form-reserva');
-const inputReservaUsuario = document.getElementById('reserva-usuario');
-const inputReservaVuelo = document.getElementById('reserva-vuelo');
-const selectReservaEstado = document.getElementById('reserva-estado');
+const tablaReservasBody = document.querySelector(
+  "#tabla-reservas tbody"
+);
+const formReserva = document.getElementById("form-reserva");
+const inputReservaUsuario = document.getElementById("reserva-usuario");
+const inputReservaVuelo = document.getElementById("reserva-vuelo");
+const selectReservaEstado = document.getElementById(
+  "reserva-estado"
+);
 
 function renderReservas() {
-  tablaReservasBody.innerHTML = '';
+  if (!tablaReservasBody) return;
+  tablaReservasBody.innerHTML = "";
 
-  reservas.forEach(r => {
-    const tr = document.createElement('tr');
+  reservas.forEach((r) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${r.id}</td>
       <td>${r.idUsuario}</td>
@@ -173,48 +334,66 @@ function renderReservas() {
   });
 }
 
-formReserva.addEventListener('submit', (e) => {
-  e.preventDefault();
+if (formReserva) {
+  formReserva.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  const msg = document.getElementById('msg-reserva');
+    const nuevaReserva = {
+      id: reservas.length + 1,
+      idUsuario: Number(inputReservaUsuario.value),
+      idVuelo: Number(inputReservaVuelo.value),
+      estado: selectReservaEstado.value,
+    };
 
-  const nuevaReserva = {
-    id: reservas.length + 1,
-    idUsuario: Number(inputReservaUsuario.value),
-    idVuelo: Number(inputReservaVuelo.value),
-    estado: selectReservaEstado.value
-  };
+    reservas.push(nuevaReserva);
+    renderReservas();
+    formReserva.reset();
+  });
+}
 
-  reservas.push(nuevaReserva);
-  renderReservas();
-  formReserva.reset();
-
-  msg.textContent = "Reservación creada correctamente.";
-  msg.className = "msg ok";
-  msg.style.display = "block";
-
-  setTimeout(() => msg.style.display = "none", 2500);
-});
-
-
-// -------- Datos simulados Aeronaves ----------
+// ======================================================
+//  AERONAVES
+// ======================================================
 let aeronaves = [
-  { id: 1, matricula: 'AF-101', modelo: 'Boeing 737', capacidad: 180, estado: 'ACTIVA' },
-  { id: 2, matricula: 'AF-202', modelo: 'Airbus A320', capacidad: 160, estado: 'EN_MANTENIMIENTO' }
+  {
+    id: 1,
+    matricula: "AF-101",
+    modelo: "Boeing 737",
+    capacidad: 180,
+    estado: "ACTIVA",
+  },
+  {
+    id: 2,
+    matricula: "AF-202",
+    modelo: "Airbus A320",
+    capacidad: 160,
+    estado: "EN_MANTENIMIENTO",
+  },
 ];
 
-const tablaAeronavesBody = document.querySelector('#tabla-aeronaves tbody');
-const formAeronave = document.getElementById('form-aeronave');
-const inputAeronaveMatricula = document.getElementById('aeronave-matricula');
-const inputAeronaveNombre = document.getElementById('aeronave-nombre');
-const inputAeronaveCapacidad = document.getElementById('aeronave-capacidad');
-const selectAeronaveEstado = document.getElementById('aeronave-estado');
+const tablaAeronavesBody = document.querySelector(
+  "#tabla-aeronaves tbody"
+);
+const formAeronave = document.getElementById("form-aeronave");
+const inputAeronaveMatricula = document.getElementById(
+  "aeronave-matricula"
+);
+const inputAeronaveNombre = document.getElementById(
+  "aeronave-nombre"
+);
+const inputAeronaveCapacidad = document.getElementById(
+  "aeronave-capacidad"
+);
+const selectAeronaveEstado = document.getElementById(
+  "aeronave-estado"
+);
 
 function renderAeronaves() {
-  tablaAeronavesBody.innerHTML = '';
+  if (!tablaAeronavesBody) return;
+  tablaAeronavesBody.innerHTML = "";
 
-  aeronaves.forEach(a => {
-    const tr = document.createElement('tr');
+  aeronaves.forEach((a) => {
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${a.id}</td>
       <td>${a.matricula}</td>
@@ -226,33 +405,239 @@ function renderAeronaves() {
   });
 }
 
-formAeronave.addEventListener('submit', (e) => {
-  e.preventDefault();
+if (formAeronave) {
+  formAeronave.addEventListener("submit", (e) => {
+    e.preventDefault();
 
-  const msg = document.getElementById('msg-aeronave');
+    const nuevaAeronave = {
+      id: aeronaves.length + 1,
+      matricula: inputAeronaveMatricula.value,
+      modelo: inputAeronaveNombre.value,
+      capacidad: Number(inputAeronaveCapacidad.value),
+      estado: selectAeronaveEstado.value,
+    };
 
-  const nuevaAeronave = {
-    id: aeronaves.length + 1,
-    matricula: inputAeronaveMatricula.value,
-    modelo: inputAeronaveNombre.value,
-    capacidad: Number(inputAeronaveCapacidad.value),
-    estado: selectAeronaveEstado.value
-  };
+    aeronaves.push(nuevaAeronave);
+    renderAeronaves();
+    formAeronave.reset();
+  });
+}
 
-  aeronaves.push(nuevaAeronave);
-  renderAeronaves();
-  formAeronave.reset();
+// ======================================================
+//  MANTENIMIENTO / REVISIONES
+// ======================================================
+let revisiones = [
+  {
+    id: 1,
+    idAeronave: 1,
+    fecha: "2025-01-15",
+    tipo: "Mantenimiento preventivo",
+    estado: "COMPLETADA",
+  },
+  {
+    id: 2,
+    idAeronave: 2,
+    fecha: "2025-02-10",
+    tipo: "Inspección de motores",
+    estado: "EN_PROCESO",
+  },
+];
 
-  msg.textContent = "Aeronave registrada con éxito.";
-  msg.className = "msg ok";
-  msg.style.display = "block";
+const tablaRevisionesBody = document.querySelector(
+  "#tabla-revisiones tbody"
+);
+const formRevision = document.getElementById("form-revision");
+const inputRevisionAeronave = document.getElementById(
+  "revision-aeronave"
+);
+const inputRevisionFecha = document.getElementById("revision-fecha");
+const inputRevisionTipo = document.getElementById("revision-tipo");
+const selectRevisionEstado = document.getElementById(
+  "revision-estado"
+);
 
-  setTimeout(() => msg.style.display = "none", 2500);
-});
+function renderRevisiones() {
+  if (!tablaRevisionesBody) return;
+  tablaRevisionesBody.innerHTML = "";
 
+  revisiones.forEach((r) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${r.id}</td>
+      <td>${r.idAeronave}</td>
+      <td>${r.fecha}</td>
+      <td>${r.tipo}</td>
+      <td>${r.estado}</td>
+    `;
+    tablaRevisionesBody.appendChild(tr);
+  });
+}
 
-// -------- Render inicial --------
+if (formRevision) {
+  formRevision.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nuevaRevision = {
+      id: revisiones.length + 1,
+      idAeronave: Number(inputRevisionAeronave.value),
+      fecha: inputRevisionFecha.value,
+      tipo: inputRevisionTipo.value,
+      estado: selectRevisionEstado.value,
+    };
+
+    revisiones.push(nuevaRevision);
+    renderRevisiones();
+    formRevision.reset();
+  });
+}
+
+// ======================================================
+//  PERSONAL
+// ======================================================
+let empleados = [
+  {
+    id: 1,
+    nombre: "María López",
+    puesto: "PILOTO",
+    area: "Operaciones",
+    estado: "ACTIVO",
+  },
+  {
+    id: 2,
+    nombre: "Luis Herrera",
+    puesto: "TRIPULANTE",
+    area: "Operaciones",
+    estado: "ACTIVO",
+  },
+  {
+    id: 3,
+    nombre: "Sofía Rojas",
+    puesto: "SOPORTE_CLIENTE",
+    area: "Atención al cliente",
+    estado: "ACTIVO",
+  },
+];
+
+const tablaPersonalBody = document.querySelector(
+  "#tabla-personal tbody"
+);
+const formPersonal = document.getElementById("form-personal");
+const inputPersonalNombre = document.getElementById("personal-nombre");
+const selectPersonalPuesto = document.getElementById("personal-puesto");
+const inputPersonalArea = document.getElementById("personal-area");
+const selectPersonalEstado = document.getElementById("personal-estado");
+
+function renderPersonal() {
+  if (!tablaPersonalBody) return;
+  tablaPersonalBody.innerHTML = "";
+
+  empleados.forEach((e) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${e.id}</td>
+      <td>${e.nombre}</td>
+      <td>${e.puesto}</td>
+      <td>${e.area}</td>
+      <td>${e.estado}</td>
+    `;
+    tablaPersonalBody.appendChild(tr);
+  });
+}
+
+if (formPersonal) {
+  formPersonal.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nuevoEmpleado = {
+      id: empleados.length + 1,
+      nombre: inputPersonalNombre.value,
+      puesto: selectPersonalPuesto.value,
+      area: inputPersonalArea.value,
+      estado: selectPersonalEstado.value,
+    };
+
+    empleados.push(nuevoEmpleado);
+    renderPersonal();
+    formPersonal.reset();
+  });
+}
+
+// ======================================================
+//  FACTURACIÓN
+// ======================================================
+let facturas = [
+  {
+    id: 1,
+    idReserva: 1,
+    monto: 250.0,
+    metodo: "TARJETA_CREDITO",
+    fecha: "2025-01-20",
+    estado: "PAGADO",
+  },
+  {
+    id: 2,
+    idReserva: 2,
+    monto: 180.5,
+    metodo: "TARJETA_DEBITO",
+    fecha: "2025-01-25",
+    estado: "PENDIENTE",
+  },
+];
+
+const tablaFacturasBody = document.querySelector(
+  "#tabla-facturas tbody"
+);
+const formFactura = document.getElementById("form-factura");
+const inputFacturaReserva = document.getElementById("factura-reserva");
+const inputFacturaMonto = document.getElementById("factura-monto");
+const selectFacturaMetodo = document.getElementById("factura-metodo");
+const inputFacturaFecha = document.getElementById("factura-fecha");
+const selectFacturaEstado = document.getElementById("factura-estado");
+
+function renderFacturas() {
+  if (!tablaFacturasBody) return;
+  tablaFacturasBody.innerHTML = "";
+
+  facturas.forEach((f) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${f.id}</td>
+      <td>${f.idReserva}</td>
+      <td>${f.monto.toFixed(2)}</td>
+      <td>${f.metodo}</td>
+      <td>${f.fecha}</td>
+      <td>${f.estado}</td>
+    `;
+    tablaFacturasBody.appendChild(tr);
+  });
+}
+
+if (formFactura) {
+  formFactura.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const nuevaFactura = {
+      id: facturas.length + 1,
+      idReserva: Number(inputFacturaReserva.value),
+      monto: Number(inputFacturaMonto.value),
+      metodo: selectFacturaMetodo.value,
+      fecha: inputFacturaFecha.value,
+      estado: selectFacturaEstado.value,
+    };
+
+    facturas.push(nuevaFactura);
+    renderFacturas();
+    formFactura.reset();
+  });
+}
+
+// ======================================================
+//  RENDER INICIAL
+// ======================================================
 renderUsuarios();
 renderVuelos();
 renderReservas();
 renderAeronaves();
+renderRevisiones();
+renderPersonal();
+renderFacturas();
